@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Dashboard Mensal da Sofia - SAC Champions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Poppins:wght@300;400;600;700&display=swap');
+        
+        .game-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        .card-glow {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-glow:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .bounce-animation {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            animation: confetti-fall 4s linear infinite;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .firework {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: firework 2s ease-out infinite;
+        }
+        
+        @keyframes firework {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 12px 16px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s ease;
+            width: 80px;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            transform: scale(1.05);
+        }
+        
+        .sparkle {
+            animation: sparkle 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes sparkle {
+            0% { opacity: 0.5; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-pink-500 to-red-500 min-h-screen font-['Poppins']">
+    <!-- Celebration Overlay -->
+    <div id="celebration" class="celebration hidden"></div>
+    
+    <!-- Header Mensal da Sofia -->
+    <div class="gradient-bg text-white p-8 mb-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 text-9xl opacity-20">🏆</div>
+        <div class="absolute bottom-0 left-0 text-6xl opacity-20">⭐</div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-6">
+                <h1 class="text-5xl font-bold game-font mb-4">
+                    🏆 Dashboard Mensal da Sofia 🏆
+                </h1>
+                <p class="text-xl font-semibold">Campeã do SAC - Rumo à Meta Mensal!</p>
+                <p class="text-lg opacity-90" id="currentMonth"></p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-6xl mb-2 sparkle" id="monthlyTrophy">🌟</div>
+                    <p class="font-bold text-lg">Troféu do Mês</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold game-font" id="totalMonthlyScore">0 XP</div>
+                    <p class="text-lg">XP Mensal Total</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-6xl mb-2" id="monthlyLevel">🥉</div>
+                    <p class="font-bold text-lg" id="currentMonthlyLevel">Bronze</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Meta Mensal - Destaque Principal -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow mb-8 border-4 border-yellow-400">
+            <h2 class="text-4xl font-bold game-font text-center text-gray-800 mb-8">
+                🎯 META MENSAL DA SOFIA
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Configuração da Meta -->
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-6">🎯 Configurar Meta</h3>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl">
+                            <label class="block text-blue-800 font-bold text-lg mb-3">Meta Mensal</label>
+                            <input type="number" id="metaMensal" class="input-field text-blue-600 text-3xl w-32" placeholder="100" min="1" oninput="updateMonthlyData()">
+                            <p class="text-blue-700 mt-2 font-semibold">Reversões + Renegociações</p>
+                        </div>
+                        <div class="p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl">
+                            <label class="block text-green-800 font-bold text-lg mb-3">Total Acumulado</label>
+                            <div class="text-4xl font-bold text-green-600" id="totalAcumulado">0</div>
+                            <p class="text-green-700 mt-2 font-semibold">Soma de todos os dias</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Velocímetro da Meta Mensal -->
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-6">🚀 Progresso Mensal</h3>
+                    <div class="relative w-64 h-64 mx-auto mb-6">
+                        <svg class="w-full h-full progress-ring" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+                            <circle cx="60" cy="60" r="50" stroke="url(#gradient)" stroke-width="10" fill="none" 
+                                    stroke-dasharray="314" stroke-dashoffset="314" 
+                                    class="progress-ring-circle" id="monthlyProgressCircle"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#ff6b9d;stop-opacity:1" />
+                                    <stop offset="50%" style="stop-color:#4ecdc4;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#45b7d1;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl font-bold text-purple-600" id="metaMensalPercentual">0%</div>
+                                <div class="text-lg text-gray-600 font-semibold">da meta</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-4 bg-purple-50 rounded-xl">
+                            <span class="text-purple-700 font-bold text-lg">Restante:</span>
+                            <span class="text-purple-600 font-bold text-xl" id="metaMensalRestante">0</span>
+                        </div>
+                        <div id="metaMensalStatus" class="p-4 bg-gray-50 rounded-xl">
+                            <span class="text-gray-600 font-semibold text-lg">Configure sua meta mensal!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preenchimento Diário -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow mb-8">
+            <h2 class="text-3xl font-bold game-font text-center text-gray-800 mb-8">
+                📝 Dados de Hoje - <span id="todayDate"></span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+                <!-- Cancelamentos -->
+                <div class="text-center p-6 bg-gradient-to-br from-red-100 to-red-200 rounded-2xl">
+                    <div class="text-4xl mb-3">😰</div>
+                    <h3 class="text-sm font-bold text-red-700 mb-3">Cancelamentos</h3>
+                    <input type="number" id="cancelamentos" class="input-field text-red-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-red-600 mt-2 font-semibold">-10 XP</p>
+                </div>
+
+                <!-- Contatos Feitos -->
+                <div class="text-center p-6 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl">
+                    <div class="text-4xl mb-3">📞</div>
+                    <h3 class="text-sm font-bold text-blue-700 mb-3">Contatos Feitos</h3>
+                    <input type="number" id="contatosFeitos" class="input-field text-blue-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-blue-600 mt-2 font-semibold">+5 XP</p>
+                </div>
+
+                <!-- Contatos Recebidos -->
+                <div class="text-center p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl">
+                    <div class="text-4xl mb-3">📱</div>
+                    <h3 class="text-sm font-bold text-green-700 mb-3">Contatos Recebidos</h3>
+                    <input type="number" id="contatosRecebidos" class="input-field text-green-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-green-600 mt-2 font-semibold">+10 XP</p>
+                </div>
+
+                <!-- Contatos Convertidos -->
+                <div class="text-center p-6 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl">
+                    <div class="text-4xl mb-3 pulse-animation">🎉</div>
+                    <h3 class="text-sm font-bold text-purple-700 mb-3">Convertidos</h3>
+                    <input type="number" id="contatosConvertidos" class="input-field text-purple-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-purple-600 mt-2 font-semibold">+25 XP</p>
+                </div>
+
+                <!-- Reversões -->
+                <div class="text-center p-6 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-2xl border-4 border-yellow-400">
+                    <div class="text-4xl mb-3 sparkle">🔄</div>
+                    <h3 class="text-sm font-bold text-yellow-700 mb-3">Reversões</h3>
+                    <input type="number" id="reversoes" class="input-field text-yellow-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-yellow-600 mt-2 font-semibold">+100 XP</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Inadimplências Totais -->
+                <div class="text-center p-6 bg-gradient-to-br from-orange-100 to-orange-200 rounded-2xl">
+                    <div class="text-4xl mb-3">👹</div>
+                    <h3 class="text-sm font-bold text-orange-700 mb-3">Inadimplentes Totais</h3>
+                    <input type="number" id="inadimplenciaTotal" class="input-field text-orange-600" placeholder="0" min="0" oninput="updateDailyData()">
+                </div>
+
+                <!-- Inadimplências Recuperadas -->
+                <div class="text-center p-6 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-2xl">
+                    <div class="text-4xl mb-3">🛡️</div>
+                    <h3 class="text-sm font-bold text-emerald-700 mb-3">Recuperadas</h3>
+                    <input type="number" id="inadimplenciaRecuperada" class="input-field text-emerald-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-emerald-600 mt-2 font-semibold">+50 XP</p>
+                </div>
+
+                <!-- Inadimplências Não Recuperadas -->
+                <div class="text-center p-6 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl">
+                    <div class="text-4xl mb-3">💀</div>
+                    <h3 class="text-sm font-bold text-gray-700 mb-3">Não Recuperadas</h3>
+                    <div class="input-field text-gray-600 bg-gray-100 cursor-not-allowed" id="inadimplenciaNaoRecuperada">0</div>
+                    <p class="text-xs text-gray-600 mt-2 font-semibold">Auto</p>
+                </div>
+
+                <!-- Renegociações -->
+                <div class="text-center p-6 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-2xl border-4 border-indigo-400">
+                    <div class="text-4xl mb-3 sparkle">🤝</div>
+                    <h3 class="text-sm font-bold text-indigo-700 mb-3">Renegociações</h3>
+                    <input type="number" id="renegociacoes" class="input-field text-indigo-600" placeholder="0" min="0" oninput="updateDailyData()">
+                    <p class="text-xs text-indigo-600 mt-2 font-semibold">+75 XP</p>
+                </div>
+            </div>
+
+            <!-- Botão Salvar Dia -->
+            <div class="text-center mt-8">
+                <button onclick="saveDailyData()" class="bg-gradient-to-r from-green-400 to-green-600 text-white px-12 py-4 rounded-full font-bold text-xl hover:from-green-500 hover:to-green-700 transition-all transform hover:scale-105 shadow-lg">
+                    💾 Salvar Dados do Dia
+                </button>
+            </div>
+        </div>
+
+        <!-- Premiação do Mês e Conquistas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Premiação do Mês -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow text-center">
+                <h3 class="text-3xl font-bold game-font text-gray-800 mb-6">🏆 Premiação do Mês</h3>
+                
+                <div id="premiacaoMensalContainer" class="space-y-4">
+                    <div class="p-8 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-2xl">
+                        <div class="text-8xl mb-4" id="premiacaoMensalIcon">🌟</div>
+                        <h4 class="text-2xl font-bold text-yellow-800 mb-3" id="premiacaoMensalTitulo">Vamos começar!</h4>
+                        <p class="text-yellow-700 text-lg" id="premiacaoMensalDescricao">Configure sua meta mensal e comece a jornada!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medalhas Semanais -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow">
+                <h3 class="text-3xl font-bold game-font text-gray-800 mb-6 text-center">🏅 Medalhas Semanais</h3>
+                
+                <div class="grid grid-cols-2 gap-4" id="medalhasSemanaisContainer">
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50">
+                        <div class="text-4xl mb-2">🔥</div>
+                        <p class="text-xs font-semibold text-gray-600">Semana de Fogo</p>
+                        <p class="text-xs text-gray-500">20+ reversões/semana</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50">
+                        <div class="text-4xl mb-2">⚡</div>
+                        <p class="text-xs font-semibold text-gray-600">Speed Week</p>
+                        <p class="text-xs text-gray-500">100+ contatos/semana</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50">
+                        <div class="text-4xl mb-2">💎</div>
+                        <p class="text-xs font-semibold text-gray-600">Diamante</p>
+                        <p class="text-xs text-gray-500">Meta semanal batida</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50">
+                        <div class="text-4xl mb-2">👑</div>
+                        <p class="text-xs font-semibold text-gray-600">Rainha</p>
+                        <p class="text-xs text-gray-500">Meta mensal batida</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranking Mensal e Gráfico -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Ranking Mensal -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow">
+                <h3 class="text-2xl font-bold game-font text-gray-800 mb-6 text-center">📊 Evolução Mensal</h3>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl">
+                        <span class="text-blue-700 font-semibold">Dias Trabalhados:</span>
+                        <span class="text-blue-600 font-bold text-xl" id="diasTrabalhados">0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-green-50 rounded-xl">
+                        <span class="text-green-700 font-semibold">Média Diária:</span>
+                        <span class="text-green-600 font-bold text-xl" id="mediaDiaria">0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-purple-50 rounded-xl">
+                        <span class="text-purple-700 font-semibold">Melhor Dia:</span>
+                        <span class="text-purple-600 font-bold text-xl" id="melhorDia">0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-yellow-50 rounded-xl">
+                        <span class="text-yellow-700 font-semibold">Total XP Mensal:</span>
+                        <span class="text-yellow-600 font-bold text-xl" id="totalXPMensal">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Performance -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-8 card-glow">
+                <h3 class="text-2xl font-bold game-font text-gray-800 mb-6 text-center">📈 Performance Hoje</h3>
+                <div class="h-64">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões de Controle -->
+        <div class="text-center space-x-4 mb-8">
+            <button onclick="resetMonth()" class="bg-gradient-to-r from-red-400 to-red-600 text-white px-8 py-4 rounded-full font-bold hover:from-red-500 hover:to-red-700 transition-all transform hover:scale-105 shadow-lg">
+                🔄 Novo Mês
+            </button>
+            <button onclick="viewHistory()" class="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-8 py-4 rounded-full font-bold hover:from-blue-500 hover:to-blue-700 transition-all transform hover:scale-105 shadow-lg">
+                📊 Ver Histórico
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Dados mensais da Sofia
+        let monthlyData = {
+            metaMensal: 100,
+            totalAcumulado: 0,
+            diasTrabalhados: 0,
+            melhorDia: 0,
+            totalXPMensal: 0,
+            historicoDiario: []
+        };
+
+        // Dados do dia atual
+        let dailyData = {
+            cancelamentos: 0,
+            contatosFeitos: 0,
+            contatosRecebidos: 0,
+            contatosConvertidos: 0,
+            inadimplenciaTotal: 0,
+            inadimplenciaRecuperada: 0,
+            reversoes: 0,
+            renegociacoes: 0
+        };
+
+        // Configurar datas
+        const currentDate = new Date();
+        document.getElementById('currentMonth').textContent = currentDate.toLocaleDateString('pt-BR', {
+            month: 'long',
+            year: 'numeric'
+        }).toUpperCase();
+        
+        document.getElementById('todayDate').textContent = currentDate.toLocaleDateString('pt-BR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+        });
+
+        // Função para criar celebração épica
+        function createEpicCelebration() {
+            const celebration = document.getElementById('celebration');
+            celebration.classList.remove('hidden');
+            
+            const colors = ['#ff6b9d', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6c5ce7', '#a55eea'];
+            
+            // Confetes
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 4 + 's';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                celebration.appendChild(confetti);
+            }
+            
+            // Fogos de artifício
+            for (let i = 0; i < 20; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + '%';
+                firework.style.top = Math.random() * 100 + '%';
+                firework.style.animationDelay = Math.random() * 2 + 's';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                celebration.appendChild(firework);
+            }
+            
+            setTimeout(() => {
+                celebration.classList.add('hidden');
+                celebration.innerHTML = '';
+            }, 6000);
+        }
+
+        // Função para atualizar dados diários
+        function updateDailyData() {
+            // Coletar dados dos inputs
+            dailyData.cancelamentos = parseInt(document.getElementById('cancelamentos').value) || 0;
+            dailyData.contatosFeitos = parseInt(document.getElementById('contatosFeitos').value) || 0;
+            dailyData.contatosRecebidos = parseInt(document.getElementById('contatosRecebidos').value) || 0;
+            dailyData.contatosConvertidos = parseInt(document.getElementById('contatosConvertidos').value) || 0;
+            dailyData.inadimplenciaTotal = parseInt(document.getElementById('inadimplenciaTotal').value) || 0;
+            dailyData.inadimplenciaRecuperada = parseInt(document.getElementById('inadimplenciaRecuperada').value) || 0;
+            dailyData.reversoes = parseInt(document.getElementById('reversoes').value) || 0;
+            dailyData.renegociacoes = parseInt(document.getElementById('renegociacoes').value) || 0;
+
+            // Calcular campos derivados
+            const inadimplenciaNaoRecuperada = Math.max(0, dailyData.inadimplenciaTotal - dailyData.inadimplenciaRecuperada);
+            document.getElementById('inadimplenciaNaoRecuperada').textContent = inadimplenciaNaoRecuperada;
+
+            // Atualizar gráfico
+            updateChart();
+        }
+
+        // Função para atualizar dados mensais
+        function updateMonthlyData() {
+            monthlyData.metaMensal = parseInt(document.getElementById('metaMensal').value) || 100;
+            
+            // Calcular progresso
+            const progressoPercentual = Math.min(100, Math.round((monthlyData.totalAcumulado / monthlyData.metaMensal) * 100));
+            const restante = Math.max(0, monthlyData.metaMensal - monthlyData.totalAcumulado);
+            
+            document.getElementById('metaMensalPercentual').textContent = progressoPercentual + '%';
+            document.getElementById('metaMensalRestante').textContent = restante;
+            document.getElementById('totalAcumulado').textContent = monthlyData.totalAcumulado;
+            
+            // Atualizar círculo de progresso
+            const circle = document.getElementById('monthlyProgressCircle');
+            const circumference = 2 * Math.PI * 50;
+            const offset = circumference - (progressoPercentual / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            
+            // Atualizar status da meta
+            updateMonthlyStatus(progressoPercentual);
+            
+            // Atualizar premiação
+            updateMonthlyAward(progressoPercentual);
+            
+            // Atualizar estatísticas
+            updateMonthlyStats();
+        }
+
+        // Função para atualizar status mensal
+        function updateMonthlyStatus(progresso) {
+            const statusElement = document.getElementById('metaMensalStatus');
+            
+            if (progresso >= 100) {
+                statusElement.innerHTML = '<span class="text-green-600 font-bold text-xl">🎉 META MENSAL CONQUISTADA! 🎉</span>';
+                statusElement.className = 'p-4 bg-green-100 rounded-xl border-4 border-green-400';
+                
+                // Troféu mensal
+                document.getElementById('monthlyTrophy').textContent = '👑';
+                document.getElementById('monthlyTrophy').classList.add('bounce-animation');
+                
+            } else if (progresso >= 80) {
+                statusElement.innerHTML = '<span class="text-yellow-600 font-bold text-xl">🔥 Reta final! Você consegue!</span>';
+                statusElement.className = 'p-4 bg-yellow-100 rounded-xl';
+                document.getElementById('monthlyTrophy').textContent = '🏆';
+                
+            } else if (progresso >= 50) {
+                statusElement.innerHTML = '<span class="text-blue-600 font-bold text-xl">💪 Metade do caminho!</span>';
+                statusElement.className = 'p-4 bg-blue-100 rounded-xl';
+                document.getElementById('monthlyTrophy').textContent = '⭐';
+                
+            } else if (progresso > 0) {
+                statusElement.innerHTML = '<span class="text-purple-600 font-bold text-xl">🚀 Ótimo começo, Sofia!</span>';
+                statusElement.className = 'p-4 bg-purple-100 rounded-xl';
+                
+            } else {
+                statusElement.innerHTML = '<span class="text-gray-600 font-semibold text-lg">Configure sua meta mensal!</span>';
+                statusElement.className = 'p-4 bg-gray-50 rounded-xl';
+            }
+        }
+
+        // Função para atualizar premiação mensal
+        function updateMonthlyAward(progresso) {
+            const icon = document.getElementById('premiacaoMensalIcon');
+            const titulo = document.getElementById('premiacaoMensalTitulo');
+            const descricao = document.getElementById('premiacaoMensalDescricao');
+            const container = document.getElementById('premiacaoMensalContainer');
+            
+            if (progresso >= 100) {
+                container.innerHTML = `
+                    <div class="p-8 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-2xl bounce-animation border-4 border-yellow-600">
+                        <div class="text-8xl mb-4">👑</div>
+                        <h4 class="text-3xl font-bold text-yellow-900 mb-3">RAINHA DO MÊS!</h4>
+                        <p class="text-yellow-800 text-xl">Sofia conquistou a meta mensal! Você é INCRÍVEL!</p>
+                    </div>
+                `;
+            } else if (progresso >= 80) {
+                icon.textContent = '🏆';
+                titulo.textContent = 'Quase Campeã!';
+                descricao.textContent = 'Faltam poucos pontos para a glória!';
+            } else if (progresso >= 50) {
+                icon.textContent = '⭐';
+                titulo.textContent = 'Estrela em Ascensão!';
+                descricao.textContent = 'Sofia está no caminho certo!';
+            } else if (progresso > 0) {
+                icon.textContent = '🚀';
+                titulo.textContent = 'Foguete Decolando!';
+                descricao.textContent = 'Ótimo início de mês!';
+            }
+        }
+
+        // Função para salvar dados do dia
+        function saveDailyData() {
+            if (dailyData.reversoes === 0 && dailyData.renegociacoes === 0) {
+                alert('Sofia, preencha pelo menos uma reversão ou renegociação para salvar o dia!');
+                return;
+            }
+            
+            // Calcular XP do dia
+            const xpDia = (dailyData.contatosFeitos * 5) + 
+                         (dailyData.contatosRecebidos * 10) + 
+                         (dailyData.contatosConvertidos * 25) + 
+                         (dailyData.inadimplenciaRecuperada * 50) + 
+                         (dailyData.reversoes * 100) + 
+                         (dailyData.renegociacoes * 75) - 
+                         (dailyData.cancelamentos * 10);
+            
+            const totalDia = dailyData.reversoes + dailyData.renegociacoes;
+            
+            // Verificar se bateu a meta antes
+            const metaAnterior = (monthlyData.totalAcumulado / monthlyData.metaMensal) * 100;
+            
+            // Atualizar dados mensais
+            monthlyData.totalAcumulado += totalDia;
+            monthlyData.diasTrabalhados += 1;
+            monthlyData.totalXPMensal += Math.max(0, xpDia);
+            monthlyData.melhorDia = Math.max(monthlyData.melhorDia, totalDia);
+            
+            // Adicionar ao histórico
+            monthlyData.historicoDiario.push({
+                data: new Date().toLocaleDateString('pt-BR'),
+                ...dailyData,
+                totalDia: totalDia,
+                xpDia: Math.max(0, xpDia)
+            });
+            
+            // Verificar se bateu a meta agora
+            const metaAtual = (monthlyData.totalAcumulado / monthlyData.metaMensal) * 100;
+            
+            if (metaAnterior < 100 && metaAtual >= 100) {
+                createEpicCelebration();
+            }
+            
+            // Limpar campos do dia
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                if (input.id !== 'metaMensal') {
+                    input.value = '';
+                }
+            });
+            
+            // Resetar dados diários
+            Object.keys(dailyData).forEach(key => {
+                dailyData[key] = 0;
+            });
+            
+            // Atualizar displays
+            updateMonthlyData();
+            updateChart();
+            
+            alert(🎉 Dia salvo com sucesso!\n\nTotal do dia: ${totalDia}\nXP ganho: ${Math.max(0, xpDia)}\n\nContinue assim, Sofia!);
+        }
+
+        // Função para atualizar estatísticas mensais
+        function updateMonthlyStats() {
+            document.getElementById('diasTrabalhados').textContent = monthlyData.diasTrabalhados;
+            document.getElementById('totalXPMensal').textContent = monthlyData.totalXPMensal.toLocaleString();
+            document.getElementById('melhorDia').textContent = monthlyData.melhorDia;
+            
+            const mediaDiaria = monthlyData.diasTrabalhados > 0 ? 
+                Math.round(monthlyData.totalAcumulado / monthlyData.diasTrabalhados) : 0;
+            document.getElementById('mediaDiaria').textContent = mediaDiaria;
+            
+            // Atualizar nível mensal
+            const nivel = Math.floor(monthlyData.totalXPMensal / 1000);
+            const levelElement = document.getElementById('currentMonthlyLevel');
+            const levelBadge = document.getElementById('monthlyLevel');
+            
+            if (nivel >= 10) {
+                levelElement.textContent = 'Diamante';
+                levelBadge.textContent = '💎';
+            } else if (nivel >= 7) {
+                levelElement.textContent = 'Ouro';
+                levelBadge.textContent = '🥇';
+            } else if (nivel >= 4) {
+                levelElement.textContent = 'Prata';
+                levelBadge.textContent = '🥈';
+            } else {
+                levelElement.textContent = 'Bronze';
+                levelBadge.textContent = '🥉';
+            }
+            
+            document.getElementById('totalMonthlyScore').textContent = monthlyData.totalXPMensal.toLocaleString() + ' XP';
+        }
+
+        // Função para inicializar gráfico
+        function initChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            window.sofiaChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Reversões 🔄', 'Renegociações 🤝', 'Convertidos 🎉', 'Recuperados 🛡️'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#f9ca24',
+                            '#6c5ce7',
+                            '#a55eea',
+                            '#10b981'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Função para atualizar gráfico
+        function updateChart() {
+            if (window.sofiaChart) {
+                window.sofiaChart.data.datasets[0].data = [
+                    dailyData.reversoes,
+                    dailyData.renegociacoes,
+                    dailyData.contatosConvertidos,
+                    dailyData.inadimplenciaRecuperada
+                ];
+                window.sofiaChart.update();
+            }
+        }
+
+        // Função para resetar mês
+        function resetMonth() {
+            if (confirm('Sofia, tem certeza que quer começar um novo mês? Todos os dados serão perdidos!')) {
+                monthlyData = {
+                    metaMensal: 100,
+                    totalAcumulado: 0,
+                    diasTrabalhados: 0,
+                    melhorDia: 0,
+                    totalXPMensal: 0,
+                    historicoDiario: []
+                };
+                
+                document.getElementById('metaMensal').value = 100;
+                updateMonthlyData();
+                alert('🌟 Novo mês iniciado! Vamos conquistar novas metas, Sofia! 🌟');
+            }
+        }
+
+        // Função para ver histórico
+        function viewHistory() {
+            if (monthlyData.historicoDiario.length === 0) {
+                alert('Ainda não há histórico para mostrar. Comece salvando alguns dias!');
+                return;
+            }
+            
+            let historico = '📊 HISTÓRICO MENSAL DA SOFIA 📊\n\n';
+            monthlyData.historicoDiario.forEach((dia, index) => {
+                historico += ${dia.data}: ${dia.totalDia} (${dia.xpDia} XP)\n;
+            });
+            
+            historico += \n🏆 RESUMO DO MÊS:\n;
+            historico += Total Acumulado: ${monthlyData.totalAcumulado}\n;
+            historico += Dias Trabalhados: ${monthlyData.diasTrabalhados}\n;
+            historico += Melhor Dia: ${monthlyData.melhorDia}\n;
+            historico += XP Total: ${monthlyData.totalXPMensal};
+            
+            alert(historico);
+        }
+
+        // Inicializar
+        initChart();
+        document.getElementById('metaMensal').value = 100;
+        updateMonthlyData();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97d0522b72051cf7',t:'MTc1NzUyMTk0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
